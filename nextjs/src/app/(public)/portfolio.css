@@ -67,6 +67,7 @@ html.theming .side, html.theming .toc { view-transition-name: none !important; }
 .toc-link[aria-current="page"] .toc-n, .toc-link:hover .toc-n { color: var(--md-primary); }
 .toc-count { font-size: 12px; font-weight: 500; color: var(--md-outline); }
 .toc-label .short { display: none; }
+.toc-ico { display: none; }
 .toc-marker { position: absolute; left: -24px; top: 26px; width: 3px; height: 22px; border-radius: 0 3px 3px 0; background: var(--pen); pointer-events: none;
   transform: translateY(calc(var(--active) * var(--row) + (var(--row) - 22px) / 2)); transition: transform .55s var(--ease-spring); }
 .toc[data-active="false"] .toc-marker { opacity: 0; }
@@ -194,6 +195,7 @@ button:has(> .copy-idle) { display: inline-grid; grid-auto-flow: column; }
 :root[data-theme="dark"] .ref-fig { background: #d9dadb; }
 :root[data-theme="dark"] .ref-fig img { filter: brightness(.86); }
 .flash::after { content: ''; position: absolute; inset: 4px -14px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--md-primary); background: color-mix(in srgb, var(--md-primary) 7%, transparent); pointer-events: none; animation: flash 2.2s var(--ease-emph) forwards; }
+@keyframes tab-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes flash { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
 .post-thumb { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; border-radius: 4px; margin-bottom: 14px; }
 
@@ -442,7 +444,14 @@ a.news-row:hover .news-go { transform: translateX(3px); color: var(--md-primary)
   .toc ol li { flex: 1; }
   .toc-link { height: 100%; grid-template-columns: 1fr; grid-template-rows: auto auto; place-items: center; align-content: center; gap: 2px; padding: 0; border-radius: 0; font-size: 12px; }
   .toc-link:hover { background: none; }
-  .toc-n { display: block; font-size: 14px; }
+  .toc-n { display: none; }
+  /* Icons instead of numbers. A press squeezes the icon; arriving on a section swaps in the filled icon with a
+     small spring, so the tap visibly lands. */
+  .toc-ico { display: grid; place-items: center; width: 44px; height: 26px; transition: scale .45s var(--ease-spring); }
+  .toc-ico svg { grid-area: 1 / 1; }
+  .toc-ico .current, .toc-link[aria-current="page"] .toc-ico .idle { opacity: 0; }
+  .toc-link[aria-current="page"] .toc-ico .current { opacity: 1; color: var(--md-primary); animation: tab-pop .45s var(--ease-spring); }
+  .toc-link:active .toc-ico { scale: .82; transition: scale .1s; }
   .toc-label .full { display: none; }
   .toc-label .short { display: inline; }
   .toc-link::after { display: none; }
@@ -464,6 +473,7 @@ a.news-row:hover .news-go { transform: translateX(3px); color: var(--md-primary)
   .filter-search { flex: 1; }
   .filter-search input { width: 100%; }
   .page-head h1 { gap: 10px; }
+  .sec-n { display: none; }
   .footer { flex-direction: column; margin-top: 64px; }
   .palette { padding-top: 10px; }
   .palette-box { max-height: calc(100dvh - 20px - env(safe-area-inset-bottom)); }
@@ -475,6 +485,8 @@ a.news-row:hover .news-go { transform: translateX(3px); color: var(--md-primary)
   .rmap-float, .live { animation: none; }
   .rmap-thread { animation: none; stroke-dashoffset: 0; }
   .toc-marker { transition: none; }
+  .toc-link[aria-current="page"] .toc-ico .current { animation: none; }
+  .toc-link:active .toc-ico { scale: 1; }
   ::view-transition-old(.vt-forward), ::view-transition-old(.vt-back), ::view-transition-old(.vt-fade) { animation: 120ms ease-in both fade-out; }
   ::view-transition-new(.vt-forward), ::view-transition-new(.vt-back), ::view-transition-new(.vt-fade) { animation: 180ms ease-out both fade; }
 }

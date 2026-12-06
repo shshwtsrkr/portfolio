@@ -3,7 +3,11 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useSyncExternalStore } from 'react'
-import { MdDarkMode, MdLightMode, MdSearch } from 'react-icons/md'
+import type { IconType } from 'react-icons'
+import {
+  MdArticle, MdDarkMode, MdEditNote, MdLightMode, MdOutlineArticle, MdOutlineEditNote, MdOutlinePerson, MdOutlineScience,
+  MdOutlineWorkOutline, MdPerson, MdScience, MdSearch, MdWork,
+} from 'react-icons/md'
 import { toggleTheme } from '@/lib/theme'
 import { NAV_LINKS, navDirection } from '@/lib/nav'
 import { openSearch } from '@/lib/search-client'
@@ -17,6 +21,12 @@ function watchTheme(onChange: () => void) {
   return () => observer.disconnect()
 }
 const noop = () => () => {}
+// Phone tab bar only: an icon per section (outlined, filled when current) in place of the number, since phones
+// have no number keys to make the numbers useful.
+const ICONS: Record<string, [IconType, IconType]> = {
+  '/': [MdOutlinePerson, MdPerson], '/publications': [MdOutlineArticle, MdArticle], '/projects': [MdOutlineScience, MdScience],
+  '/experience': [MdOutlineWorkOutline, MdWork], '/blogs': [MdOutlineEditNote, MdEditNote],
+}
 const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
 /* The sidebar (a top bar on tablets, a top bar plus a bottom tab bar on phones). It holds what a visitor needs
@@ -68,6 +78,7 @@ export default function Nav({ name, role, now, counts, showWriting, children }: 
             <li key={l.href}>
               <Link href={l.href} className="toc-link" aria-current={pathname === l.href ? 'page' : undefined} transitionTypes={navDirection(pathname, l.href)} aria-keyshortcuts={String(l.n)}>
                 <span className="toc-n" aria-hidden="true">{l.n}</span>
+                <TabIcon href={l.href} />
                 <span className="toc-label"><span className="full">{l.label}</span><span className="short">{l.short}</span></span>
                 {!!counts[l.href] && <span className="toc-count">{counts[l.href]}</span>}
               </Link>
@@ -79,4 +90,10 @@ export default function Nav({ name, role, now, counts, showWriting, children }: 
       {children}
     </aside>
   )
+}
+
+function TabIcon({ href }: { href: string }) {
+  const [Idle, Current] = ICONS[href] ?? []
+  if (!Idle || !Current) return null
+  return <span className="toc-ico" aria-hidden="true"><Idle className="idle" size={22} /><Current className="current" size={22} /></span>
 }

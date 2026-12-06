@@ -3,20 +3,24 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useSyncExternalStore } from 'react'
-import { MdDarkMode, MdLightMode, MdLogout, MdOpenInNew } from 'react-icons/md'
+import {
+  MdArticle, MdDarkMode, MdDashboard, MdLightMode, MdLogout, MdOpenInNew, MdOutlineArticle, MdOutlineDashboard, MdOutlineEditNote, MdEditNote, MdOutlinePerson,
+  MdOutlineVerified, MdOutlineWorkOutline, MdOutlineWorkspaces, MdPerson, MdVerified, MdWork, MdWorkspaces,
+} from 'react-icons/md'
 import { createClient } from '@/lib/supabase'
 import { chooseTheme } from '@/lib/theme'
 import { IconButton } from '@/components/admin/m3'
 
-// Same numbered contents as the public sidebar; number keys jump between sections here too.
+// Same numbered contents as the public sidebar; number keys jump between sections here too. On phones the
+// bottom bar shows icons instead (outlined, filled when current).
 const NAV = [
-  { label: 'Home', href: '/admin' },
-  { label: 'Profile', href: '/admin/profile' },
-  { label: 'Papers', href: '/admin/publications' },
-  { label: 'Projects', href: '/admin/projects' },
-  { label: 'Work', href: '/admin/experience' },
-  { label: 'Certs', href: '/admin/certifications' },
-  { label: 'Writing', href: '/admin/blogs' },
+  { label: 'Home', href: '/admin', icons: [MdOutlineDashboard, MdDashboard] },
+  { label: 'Profile', href: '/admin/profile', icons: [MdOutlinePerson, MdPerson] },
+  { label: 'Papers', href: '/admin/publications', icons: [MdOutlineArticle, MdArticle] },
+  { label: 'Projects', href: '/admin/projects', icons: [MdOutlineWorkspaces, MdWorkspaces] },
+  { label: 'Work', href: '/admin/experience', icons: [MdOutlineWorkOutline, MdWork] },
+  { label: 'Certs', href: '/admin/certifications', icons: [MdOutlineVerified, MdVerified] },
+  { label: 'Writing', href: '/admin/blogs', icons: [MdOutlineEditNote, MdEditNote] },
 ]
 
 // The theme lives on <html data-theme>; watch it so the toggle icon stays in sync.
@@ -64,7 +68,10 @@ export default function AdminNav({ devMode }: { devMode?: boolean }) {
           {NAV.map((item, i) => (
             <li key={item.href}>
               <Link href={item.href} className="a-toc-link" aria-current={i === active ? 'page' : undefined}>
-                <span className="a-toc-n">{i}</span>{item.label}
+                <span className="a-toc-n">{i}</span>
+                {/* Phones show an icon (filled when current) instead of the number. */}
+                <span className="a-toc-ico" aria-hidden="true">{item.icons.map((Icon, k) => <Icon key={k} className={k ? 'current' : 'idle'} size={22} />)}</span>
+                {item.label}
               </Link>
             </li>
           ))}
