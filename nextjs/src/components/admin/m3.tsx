@@ -1,6 +1,6 @@
 'use client'
 
-/* Material 3 building blocks for the admin area. Styles live in app/(admin)/admin.css. */
+/* Building blocks for the admin area, in the public site's style. Styles live in app/(admin)/admin.css. */
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
@@ -14,7 +14,7 @@ export function Button({ variant = 'filled', small, icon, children, ...rest }: {
   variant?: Variant; small?: boolean; icon?: ReactNode; children: ReactNode
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" {...rest} className={`a-btn ${variant}${small ? ' small' : ''} ripple ${rest.className ?? ''}`}>
+    <button type="button" {...rest} className={`a-btn ${variant}${small ? ' small' : ''} ${rest.className ?? ''}`}>
       {icon}{children}
     </button>
   )
@@ -22,7 +22,7 @@ export function Button({ variant = 'filled', small, icon, children, ...rest }: {
 
 export function IconButton({ label, danger, children, ...rest }: { label: string; danger?: boolean; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" aria-label={label} title={label} {...rest} className={`a-icon-btn ripple${danger ? ' danger' : ''}`}>
+    <button type="button" aria-label={label} title={label} {...rest} className={`a-icon-btn${danger ? ' danger' : ''}`}>
       {children}
     </button>
   )
@@ -55,7 +55,7 @@ type FieldProps = {
   inputRef?: React.Ref<HTMLTextAreaElement>
 }
 
-/* Outlined text field: the label sits inside the box and floats into the outline once there's a value. */
+/* Text field: a small label above a hairline box (CSS shows the label first; it follows the control in the DOM). */
 export function TextField({ label, value, onChange, type = 'text', required, support, multiline, rows = 4, mono, placeholder, tools, inputRef }: FieldProps) {
   const id = useId()
   const common = {
@@ -139,7 +139,7 @@ export function Sheet({ open, title, onClose, onSave, saving, children }: {
   )
 }
 
-/* Promise-based confirm in an M3 basic dialog: `if (await confirm({...})) …` */
+/* Promise-based confirm dialog: `if (await confirm({...})) …` */
 export function useConfirm() {
   const [req, setReq] = useState<{ title: string; body: string; action: string; resolve: (ok: boolean) => void } | null>(null)
   const ref = useRef<HTMLDialogElement>(null)

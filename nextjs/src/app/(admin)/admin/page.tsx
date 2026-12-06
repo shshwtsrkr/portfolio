@@ -37,7 +37,7 @@ export default async function AdminDashboard() {
           const Icon = s.icon
           const { total, live } = counts[i]
           return (
-            <Link key={s.table} href={s.href} className="a-stat ripple">
+            <Link key={s.table} href={s.href} className="a-stat">
               <span className="a-stat-icon"><Icon size={22} aria-hidden="true" /></span>
               <span>
                 <span className="a-stat-num">{total}</span>
@@ -51,11 +51,11 @@ export default async function AdminDashboard() {
 
       <h2 className="a-section-title">Shortcuts</h2>
       <div className="a-actions-grid">
-        <Link href="/admin/profile" className="a-action ripple">
+        <Link href="/admin/profile" className="a-action">
           <MdOutlinePerson size={24} aria-hidden="true" />
           <span><strong>Edit profile</strong><span>Name, about, photo, social links, résumé</span></span>
         </Link>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="a-action ripple">
+        <a href="/" target="_blank" rel="noopener noreferrer" className="a-action">
           <MdOpenInNew size={24} aria-hidden="true" />
           <span><strong>View site</strong><span>Open the public portfolio in a new tab</span></span>
         </a>

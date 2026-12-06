@@ -12,3 +12,14 @@ export function chooseTheme(next: Theme) {
     else localStorage.setItem('theme', next)
   } catch { /* Without storage the choice still applies for this visit. */ }
 }
+
+/* Theme flip as a crossfade. The bar is normally its own view-transition layer (so it stays put while pages
+   slide); `theming` lifts that while the theme changes so the bar fades with everything else. */
+export function toggleTheme() {
+  const root = document.documentElement
+  const next: Theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+  if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return chooseTheme(next)
+  root.classList.add('theming')
+  doc.startViewTransition(() => chooseTheme(next)).finished.finally(() => root.classList.remove('theming'))
+}

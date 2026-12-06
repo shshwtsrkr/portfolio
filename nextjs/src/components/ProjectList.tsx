@@ -1,38 +1,47 @@
 import Image from 'next/image'
-import { MdCode, MdOpenInNew, MdOutlineLaunch } from 'react-icons/md'
+import { MdCode, MdNorthEast, MdOutlineLaunch } from 'react-icons/md'
 import { Md, MdInline } from '@/components/Markdown'
 import { shortDate } from '@/lib/format'
+import { THUMB } from '@/lib/figure'
+import { fold } from '@/lib/search'
+import { projectTopic, TOPIC_LABEL } from '@/lib/topics'
 import type { Project } from '@/types'
 
 const tags = (s?: string) => (s || '').split(/\s*[,·|]\s*/).map(t => t.trim()).filter(Boolean)
 
-/* Projects share the bibliography's rhythm: optional preview, then date, title, stack, description, links. */
-export default function ProjectList({ projects }: { projects: Project[] }) {
+/* Projects in the same rhythm as the references: date in the margin, then title, topic and stack, what it is, links. */
+export default function ProjectList({ projects, id }: { projects: Project[]; id?: string }) {
   return (
-    <ol className="pub-list">
+    <ol className="refs" id={id}>
       {projects.map(project => {
         const links = [
           ...(project.show_code_button && project.github_url ? [{ label: 'Code', href: project.github_url, icon: MdCode }] : []),
           ...(project.show_live_demo_button && project.live_url ? [{ label: 'Live demo', href: project.live_url, icon: MdOutlineLaunch }] : []),
         ]
         const status = project.status && !/^completed$/i.test(project.status) ? project.status : ''
+        const topic = projectTopic(project)
         return (
-          <li key={project.id} id={`proj-${project.id}`} data-work={`proj-${project.id}`} className={`pub md-card${project.preview_image_url ? ' has-fig' : ''}`}>
-            {project.preview_image_url && (
-              <div className="pub-fig is-static"><Image src={project.preview_image_url} alt="" width={360} height={220} sizes="(max-width: 720px) 100vw, 180px" /></div>
-            )}
-            <div className="pub-body">
-              <p className="pub-venue">
-                {project.completed_date && <span>{shortDate(project.completed_date)}</span>}
-                {status && <span className="pub-status">{status}</span>}
+          <li key={project.id} id={`proj-${project.id}`} data-work={`proj-${project.id}`} data-item data-topic={topic}
+            data-q={fold([project.title, project.technologies, project.description, project.status, project.completed_date, TOPIC_LABEL[topic]].filter(Boolean).join(' '))}
+            className={`ref${project.preview_image_url ? ' has-fig' : ''}`}>
+            <span className="ref-n is-date">{shortDate(project.completed_date) || '—'}</span>
+            <div className="ref-body">
+              <h3 className="ref-title"><MdInline>{project.title}</MdInline></h3>
+              <p className="ref-meta">
+                <span className={`topic t-${topic}`}><i className="topic-dot" aria-hidden="true" />{TOPIC_LABEL[topic]}</span>
+                {tags(project.technologies).map(t => <span key={t} className="tag">{t}</span>)}
+                {status && <span className="status">{status}</span>}
               </p>
-              <h3 className="pub-title"><MdInline>{project.title}</MdInline></h3>
-              {project.technologies && <ul className="chip-set small" aria-label="Stack">{tags(project.technologies).map(t => <li key={t} className="md-chip static">{t}</li>)}</ul>}
-              {project.description && <div className="pub-desc prose"><Md>{project.description}</Md></div>}
-              {links.length > 0 && <div className="pub-links">
-                {links.map((link, i) => { const Icon = link.icon; return <a key={link.label} className={`md-btn ${i === 0 ? 'tonal' : 'outlined'} ripple`} href={link.href} target="_blank" rel="noopener noreferrer"><Icon size={18} aria-hidden="true" />{link.label}<MdOpenInNew className="trail" size={14} aria-hidden="true" /></a> })}
+              {project.description && <div className="ref-desc prose"><Md>{project.description}</Md></div>}
+              {links.length > 0 && <div className="actions">
+                {links.map(link => { const Icon = link.icon; return <a key={link.label} className="act" href={link.href} target="_blank" rel="noopener noreferrer"><Icon size={16} aria-hidden="true" />{link.label}<MdNorthEast className="trail" size={12} aria-hidden="true" /></a> })}
               </div>}
             </div>
+            {project.preview_image_url && (
+              <button type="button" className="ref-fig" data-figure={project.preview_image_url} data-title={project.title} aria-label={`Enlarge preview: ${project.title}`}>
+                <Image src={project.preview_image_url} alt="" {...THUMB} />
+              </button>
+            )}
           </li>
         )
       })}

@@ -14,10 +14,10 @@ export default function LoginPage() {
   return (
     <main className="a-login">
       <div className="a-login-card">
-        <span className="a-rail-brand" aria-hidden="true">SS</span>
+        <span className="a-eyebrow">Admin</span>
         <h1>Sign in</h1>
         <p>Use your GitHub account to manage the portfolio.</p>
-        <button type="button" onClick={signInWithGitHub} className="a-btn filled ripple">
+        <button type="button" onClick={signInWithGitHub} className="a-btn filled">
           <FaGithub size={20} aria-hidden="true" />
           Continue with GitHub
         </button>

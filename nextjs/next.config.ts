@@ -7,6 +7,8 @@ const canonicalHost = process.env.CANONICAL_HOST
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Page-to-page motion uses React's <ViewTransition> (see components/site/Page.tsx).
+  experimental: { viewTransition: true },
   async redirects() {
     if (!canonicalHost) return []
     return [{

@@ -1,25 +1,23 @@
 import type { Metadata, Viewport } from 'next'
-import { Google_Sans_Flex } from 'next/font/google'
+import { IBM_Plex_Sans } from 'next/font/google'
 import './globals.css'
 
-// Google Sans Flex: Material 3's typeface. ROND (roundness) is used lightly on headings, as in M3 Expressive.
-const sans = Google_Sans_Flex({
+// IBM Plex Sans, weight axis only (latin): an engineered grotesque with true tabular figures, so numbers line up
+// like instrument dials without a monospace font. Next builds a size-matched fallback so the swap doesn't shift layout.
+const sans = IBM_Plex_Sans({
   subsets: ['latin'],
+  style: ['normal', 'italic'],
   variable: '--font-sans',
-  axes: ['opsz', 'ROND', 'GRAD'],
   display: 'swap',
-  // Next.js has no metrics for this font, so it can't build a size-adjusted fallback; use system fonts instead.
-  adjustFontFallback: false,
-  fallback: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
 })
 
 export const metadata: Metadata = {
-  title: 'Shashwat Sarkar',
+  title: { default: 'Shashwat Sarkar', template: '%s · Shashwat Sarkar' },
   description: 'Researcher in medical imaging and computer vision — multimodal learning, domain generalization, and scene text recognition.',
 }
 
 // Browser toolbar colour: the head script below keeps it in step with the active theme.
-export const viewport: Viewport = { themeColor: '#FAF9F5' }
+export const viewport: Viewport = { themeColor: '#F7F7F5' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -34,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             function apply(){ root.setAttribute('data-theme', saved() || (mq.matches ? 'dark' : 'light')); }
             function sync(){
               var m = document.querySelector('meta[name="theme-color"]');
-              if (m) m.setAttribute('content', root.getAttribute('data-theme') === 'dark' ? '#151514' : '#FAF9F5');
+              if (m) m.setAttribute('content', root.getAttribute('data-theme') === 'dark' ? '#0D0D0E' : '#F7F7F5');
             }
             apply();
             mq.addEventListener('change', function(){ if (!saved()) apply(); });

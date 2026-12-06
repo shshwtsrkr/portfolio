@@ -1,77 +1,82 @@
 @import "tailwindcss";
 
-/* Material Design 3 tokens in Claude's palette: ivory paper (#FAF9F5) and warm greys, Claude's clay
-   orange as the single accent (#C15F3C light, #D97757 dark), warm near-black ink (#141413).
-   The accent is used sparingly (main button, links, year headings, venue labels); selected states such
-   as the active tab are warm grey, as in Claude's UI. Dark mode is genuinely dark: a #151514 page with
-   cards only a few steps lighter. */
+/* Colour tokens, "Soft sage": chosen to be easy on the eyes. Neutral off-white page (#F7F7F5) with soft-black
+   ink (#23262A, never pure black); one muted sage accent (#4F6B5A light, #9DB8A6 dark) for links, buttons,
+   numbers and the nav marker. Dark mode is near-black (#0D0D0E),
+   soft grey text (#CFD1D4) and the sage accent (#9DB8A6). No second accent. Names keep the --md-* scheme the admin uses. */
 :root, :root[data-theme="light"] {
-  --md-primary: #c15f3c;
+  --md-primary: #4f6b5a;
   --md-on-primary: #ffffff;
-  --md-primary-container: #f6e1d6;
+  --md-primary-container: #e3eae4;
   --blue-container: #dce6f4;
   --on-blue-container: #1d3d66;
-  --md-on-primary-container: #6e2c13;
-  --md-secondary: #5e5d59;
+  --md-on-primary-container: #30463a;
+  --md-secondary: #5f6368;
   --md-on-secondary: #ffffff;
-  --md-secondary-container: #e8e6dc;
-  --md-on-secondary-container: #141413;
-  --md-tertiary: #5e5d59;
-  --md-tertiary-container: #e8e6dc;
-  --md-on-tertiary-container: #141413;
-  --md-surface: #faf9f5;
-  --md-on-surface: #141413;
-  --md-on-surface-variant: #5e5d59;
+  --md-secondary-container: #e6e6e3;
+  --md-on-secondary-container: #23262a;
+  --md-tertiary: #5f6368;
+  --md-tertiary-container: #e6e6e3;
+  --md-on-tertiary-container: #23262a;
+  --md-surface: #f7f7f5;
+  --md-on-surface: #23262a;
+  --md-on-surface-variant: #5f6368;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f4f3ee;
-  --md-surface-container: #f0eee6;
-  --md-surface-container-high: #e8e6dc;
-  --md-surface-container-highest: #dfdcd0;
-  --md-outline: #87867f;
-  --md-outline-variant: #dedcd1;
-  --md-inverse-surface: #141413;
-  --md-inverse-on-surface: #faf9f5;
-  --md-inverse-primary: #e8a183;
+  --md-surface-container-low: #f1f1ef;
+  --md-surface-container: #ececea;
+  --md-surface-container-high: #e6e6e3;
+  --md-surface-container-highest: #dcdcd9;
+  --md-outline: #696d71;
+  --md-outline-variant: #ddddda;
+  --md-inverse-surface: #2b2e32;
+  --md-inverse-on-surface: #f1f1ef;
+  --md-inverse-primary: #9db8a6;
   --md-scrim: #000000;
   --md-elevation-1: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px 1px rgba(0, 0, 0, .15);
   --md-elevation-2: 0 1px 2px rgba(0, 0, 0, .3), 0 2px 6px 2px rgba(0, 0, 0, .15);
   --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, .15), 0 1px 3px rgba(0, 0, 0, .3);
   --md-on-tertiary: #ffffff;
+  --pen: #4f6b5a;
+  --pen-container: #e3eae4;
+  --on-pen-container: #30463a;
   --page: var(--md-surface);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --md-primary: #d97757;
-  --md-on-primary: #141413;
-  --md-primary-container: #45281c;
+  --md-primary: #9db8a6;
+  --md-on-primary: #0d0d0e;
+  --md-primary-container: #27332c;
   --blue-container: #1c2b3e;
   --on-blue-container: #b4cbea;
-  --md-on-primary-container: #f2c4ae;
-  --md-secondary: #b0aea5;
-  --md-on-secondary: #141413;
-  --md-secondary-container: #30302e;
-  --md-on-secondary-container: #ece9e1;
-  --md-tertiary: #b0aea5;
-  --md-tertiary-container: #30302e;
-  --md-on-tertiary-container: #ece9e1;
-  --md-surface: #151514;
-  --md-on-surface: #ece9e1;
-  --md-on-surface-variant: #a9a79e;
-  --md-surface-container-lowest: #0f0f0e;
-  --md-surface-container-low: #1c1c1a;
-  --md-surface-container: #1f1e1d;
-  --md-surface-container-high: #262624;
-  --md-surface-container-highest: #30302e;
-  --md-outline: #73726c;
-  --md-outline-variant: #2f2f2c;
-  --md-inverse-surface: #ece9e1;
-  --md-inverse-on-surface: #1f1e1d;
-  --md-inverse-primary: #c15f3c;
+  --md-on-primary-container: #c9d9cf;
+  --md-secondary: #9a9da1;
+  --md-on-secondary: #0d0d0e;
+  --md-secondary-container: #27272a;
+  --md-on-secondary-container: #cfd1d4;
+  --md-tertiary: #9a9da1;
+  --md-tertiary-container: #27272a;
+  --md-on-tertiary-container: #cfd1d4;
+  --md-surface: #0d0d0e;
+  --md-on-surface: #cfd1d4;
+  --md-on-surface-variant: #9a9da1;
+  --md-surface-container-lowest: #080809;
+  --md-surface-container-low: #141415;
+  --md-surface-container: #18181a;
+  --md-surface-container-high: #1f1f21;
+  --md-surface-container-highest: #27272a;
+  --md-outline: #8b8d91;
+  --md-outline-variant: #262628;
+  --md-inverse-surface: #cfd1d4;
+  --md-inverse-on-surface: #18181a;
+  --md-inverse-primary: #4f6b5a;
   --md-scrim: #000000;
   --md-elevation-1: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px 1px rgba(0, 0, 0, .15);
   --md-elevation-2: 0 1px 2px rgba(0, 0, 0, .3), 0 2px 6px 2px rgba(0, 0, 0, .15);
   --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, .15), 0 1px 3px rgba(0, 0, 0, .3);
-  --md-on-tertiary: #141413;
+  --md-on-tertiary: #0d0d0e;
+  --pen: #9db8a6;
+  --pen-container: #27332c;
+  --on-pen-container: #c9d9cf;
   --page: var(--md-surface);
   color-scheme: dark;
 }
