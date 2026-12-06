@@ -374,7 +374,7 @@ a.news-row:hover .news-go { transform: translateX(3px); color: var(--md-primary)
 .snackbar-host { position: fixed; left: var(--side); right: 0; bottom: 24px; z-index: 60; display: flex; justify-content: center; pointer-events: none; padding: 0 16px; }
 .snackbar { min-width: 240px; max-width: 560px; padding: 13px 18px; border-radius: 4px; background: var(--md-inverse-surface); color: var(--md-inverse-on-surface); font-size: 14px; box-shadow: var(--md-elevation-3); animation: snack-in .35s var(--ease-emph-decel), fade-out .3s ease-in 2.9s forwards; }
 @keyframes snack-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
-.footer { display: flex; flex-wrap: wrap; gap: 6px 24px; width: 100%; max-width: 820px; margin-top: 88px; padding: 22px 0 36px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; width: 100%; max-width: 820px; margin-top: 88px; padding: 22px 0 36px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .footer a { display: inline-block; padding-block: 4px; color: var(--md-primary); font-weight: 500; text-decoration: none; }
 .footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -474,7 +474,7 @@ a.news-row:hover .news-go { transform: translateX(3px); color: var(--md-primary)
   .filter-search input { width: 100%; }
   .page-head h1 { gap: 10px; }
   .sec-n { display: none; }
-  .footer { flex-direction: column; margin-top: 64px; }
+  .footer { flex-direction: column; align-items: flex-start; margin-top: 64px; }
   .palette { padding-top: 10px; }
   .palette-box { max-height: calc(100dvh - 20px - env(safe-area-inset-bottom)); }
   .palette-foot { display: none; }
