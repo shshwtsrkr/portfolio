@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MdOpenInNew, MdOutlineArticle, MdOutlinePerson, MdOutlineScience, MdOutlineVerified, MdOutlineWork, MdOutlineWorkspaces } from 'react-icons/md'
 import { createClient } from '@/lib/supabase-server'
 import { isSupabaseConfigured } from '@/lib/dev-data'
+import { RefreshSiteButton } from '@/components/admin/m3'
 
 const SECTIONS = [
   { table: 'publications', label: 'Publications', href: '/admin/publications', icon: MdOutlineScience },
@@ -28,8 +29,9 @@ export default async function AdminDashboard() {
       <header className="a-head">
         <div>
           <h1>Welcome back</h1>
-          <p>Changes you save here show on the site within a minute.</p>
+          <p>Every save goes live straight away. If something still looks stale, refresh the live site.</p>
         </div>
+        <div className="a-head-actions"><RefreshSiteButton /></div>
       </header>
 
       <div className="a-stats">

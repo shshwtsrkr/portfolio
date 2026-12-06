@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { MdAdd, MdArrowDownward, MdArrowUpward, MdClose, MdLink, MdSave } from 'react-icons/md'
 import { snackbar } from '@/components/Material'
-import { Button, IconButton, PageHeader, Select, TextField } from './m3'
+import { Button, IconButton, PageHeader, pushLive, saveKeyLabel, Select, TextField, useSaveShortcut } from './m3'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import type { Profile, EmptyMessages, SectionLabels } from '@/types'
@@ -98,25 +98,26 @@ export default function ProfileAdmin({ initialProfile, devMode }: { initialProfi
         blogs: labels.blogs || '',
       },
     }
-    let error
-    if (id) {
-      ({ error } = await supabase.from('profile').update(payload).eq('id', id))
-    } else {
-      ({ error } = await supabase.from('profile').insert(payload))
-    }
+    // .select() so a lapsed sign-in (the database then changes nothing, without an error) is caught.
+    const { data, error } = id
+      ? await supabase.from('profile').update(payload).eq('id', id).select('id')
+      : await supabase.from('profile').insert(payload).select('id')
     setSaving(false)
     if (error) return snackbar(`Couldn't save: ${error.message}`)
-    snackbar('Profile saved')
+    if (!data?.length) return snackbar('Nothing changed: your sign-in may have expired. Sign out and back in, then try again.')
+    if (await pushLive()) snackbar('Profile saved and live')
     router.refresh()
   }
+
+  useSaveShortcut(() => { if (!saving) save() })
 
   const setSocial = (i: number, patch: Partial<SocialRow>) => setSocials(socials.map((s, idx) => (idx === i ? { ...s, ...patch } : s)))
   const moveSocial = (i: number, by: number) => { const n = [...socials]; [n[i + by], n[i]] = [n[i], n[i + by]]; setSocials(n) }
 
   return (
     <>
-      <PageHeader title="Profile" subtitle="Your name, introduction and links on the home page.">
-        <Button icon={<MdSave size={20} />} onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+      <PageHeader sticky title="Profile" subtitle="Your name, introduction and links on the home page.">
+        <Button icon={<MdSave size={20} />} onClick={save} disabled={saving} title={`Save (${saveKeyLabel()})`}>{saving ? 'Saving…' : 'Save'}</Button>
       </PageHeader>
 
       <section className="a-card">

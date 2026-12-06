@@ -225,3 +225,7 @@ input[type="date"].a-field-control { color-scheme: inherit; }
   .a-sheet[open], .a-dialog[open], .a-sheet::backdrop, .snackbar, .a-skel { animation: none; }
   .a-toc-marker, .a-switch-handle { transition: none; }
 }
+
+/* Long forms (Profile): the header and its Save button stay in view while scrolling. */
+.a-head.is-sticky { position: sticky; top: 0; z-index: 20; margin-top: -48px; padding-top: 48px; background: var(--md-surface); }
+@media (max-width: 760px) { .a-head.is-sticky { top: 55px; margin-top: -24px; padding-top: 24px; } }
