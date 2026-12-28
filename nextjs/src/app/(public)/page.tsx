@@ -43,7 +43,7 @@ export default async function HomePage() {
             <span>Highlights</span>
           </h2>
           {pubs.length > 0 && (
-            <Link className="section-more" href="/publications" scroll={false} transitionTypes={['nav-forward']}>
+            <Link className="section-more" href="/research" scroll={false} transitionTypes={['nav-forward']}>
               All publications ({pubs.length}) <PixelIcon name="arrow" size={11} />
             </Link>
           )}
@@ -57,7 +57,7 @@ export default async function HomePage() {
               const year = pub.publication_year ? String(pub.publication_year) : ''
               const topicLabel = TOPIC_LABEL[pubTopic(pub)]
               const title = stripMd(pub.title)
-              const paperHref = `/publications/${pubSlug(pub)}`
+              const paperHref = `/research/${pubSlug(pub)}`
 
               return (
                 <Link key={pub.id} href={paperHref} scroll={false} className="hl-card">
@@ -89,7 +89,7 @@ export default async function HomePage() {
               <span className="section-num tabular" aria-hidden="true">02</span>
               <span>Recent</span>
             </h2>
-            <Link className="section-more" href="/experience" scroll={false} transitionTypes={['nav-forward']}>
+            <Link className="section-more" href="/work" scroll={false} transitionTypes={['nav-forward']}>
               Work <PixelIcon name="arrow" size={11} />
             </Link>
           </div>

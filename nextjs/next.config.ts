@@ -12,13 +12,21 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['react-icons'],
   },
   async redirects() {
-    if (!canonicalHost) return []
-    return [{
-      source: '/:path*',
-      has: [{ type: 'host', value: '(?<deployment>.*)\\.vercel\\.app' }],
-      destination: `https://${canonicalHost}/:path*`,
-      permanent: true,
-    }]
+    const legacy = [
+      { source: '/publications', destination: '/research', permanent: true },
+      { source: '/publications/:slug', destination: '/research/:slug', permanent: true },
+      { source: '/experience', destination: '/work', permanent: true },
+    ]
+    if (!canonicalHost) return legacy
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: '(?<deployment>.*)\\.vercel\\.app' }],
+        destination: `https://${canonicalHost}/:path*`,
+        permanent: true,
+      },
+      ...legacy,
+    ]
   },
   images: {
     // Serve AVIF first (40–60% smaller than WebP on technical diagrams & portraits), falling back to WebP.

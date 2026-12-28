@@ -65,7 +65,7 @@ export default async function PublicationDetailPage({ params }: { params: Promis
   return (
     <Page className="paper-page">
       <nav className="paper-crumbs" aria-label="Breadcrumb">
-        <Link href="/publications" scroll={false} className="paper-crumb-back">
+        <Link href="/research" scroll={false} className="paper-crumb-back">
           <span aria-hidden="true">←</span> Research
         </Link>
         {pub.publication_year && (
@@ -185,13 +185,13 @@ export default async function PublicationDetailPage({ params }: { params: Promis
       {(newer || older) && (
         <nav className="paper-pager" aria-label="More papers">
           {newer ? (
-            <Link href={`/publications/${pubSlug(newer)}`} scroll={false} className="paper-pager-link">
+            <Link href={`/research/${pubSlug(newer)}`} scroll={false} className="paper-pager-link">
               <span className="paper-pager-dir">← Newer</span>
               <strong className="paper-pager-title"><MdInline>{newer.title}</MdInline></strong>
             </Link>
           ) : <span />}
           {older ? (
-            <Link href={`/publications/${pubSlug(older)}`} scroll={false} className="paper-pager-link is-next">
+            <Link href={`/research/${pubSlug(older)}`} scroll={false} className="paper-pager-link is-next">
               <span className="paper-pager-dir">Older →</span>
               <strong className="paper-pager-title"><MdInline>{older.title}</MdInline></strong>
             </Link>

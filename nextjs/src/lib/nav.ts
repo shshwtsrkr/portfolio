@@ -2,8 +2,8 @@
    pressing 1 anywhere opens Research. */
 export const NAV_LINKS: Array<{ href: string; label: string; short: string; n: number }> = [
   { href: '/', label: 'About', short: 'About', n: 0 },
-  { href: '/publications', label: 'Research', short: 'Research', n: 1 },
-  { href: '/experience', label: 'Work', short: 'Work', n: 2 },
+  { href: '/research', label: 'Research', short: 'Research', n: 1 },
+  { href: '/work', label: 'Work', short: 'Work', n: 2 },
   { href: '/projects', label: 'Projects', short: 'Projects', n: 3 },
   { href: '/blogs', label: 'Blogs', short: 'Blogs', n: 4 },
 ]

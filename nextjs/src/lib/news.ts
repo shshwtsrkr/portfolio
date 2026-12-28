@@ -23,7 +23,7 @@ export function buildNews({ publications, experiences, certifications }: Pick<Pu
   for (const p of publications) {
     if (!p.publication_year) continue
     const m = p.publication_month
-    items.push({ key: `p${p.id}`, kind: 'Paper', work: `pub-${p.id}`, href: `/publications/${pubSlug(p)}`, sort: `${p.publication_year}-${String(m || 12).padStart(2, '0')}`, year: `${p.publication_year}`, month: monthName(m), text: `${paperEvent(p.status, p.venue)}: ${p.title}` })
+    items.push({ key: `p${p.id}`, kind: 'Paper', work: `pub-${p.id}`, href: `/research/${pubSlug(p)}`, sort: `${p.publication_year}-${String(m || 12).padStart(2, '0')}`, year: `${p.publication_year}`, month: monthName(m), text: `${paperEvent(p.status, p.venue)}: ${p.title}` })
   }
   // Only log joining a new company/organization; internal title progressions stay on the Experience page.
   const byStart = experiences.filter(e => e.start_date).sort((a, b) => a.start_date.localeCompare(b.start_date))

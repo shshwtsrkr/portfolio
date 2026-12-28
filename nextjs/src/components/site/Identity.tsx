@@ -21,7 +21,7 @@ export function AffLine({ a, types }: { a: Affiliation; types?: string[] }) {
   return (
     <li>
       <i className="aff-dot" aria-hidden="true" />
-      <span><span className="aff-role">{a.role}</span> <span className="aff-at">at</span> <Link href={`/experience#exp-${a.id}`} transitionTypes={types}>{a.company}</Link></span>
+      <span><span className="aff-role">{a.role}</span> <span className="aff-at">at</span> <Link href={`/work#exp-${a.id}`} transitionTypes={types}>{a.company}</Link></span>
     </li>
   )
 }

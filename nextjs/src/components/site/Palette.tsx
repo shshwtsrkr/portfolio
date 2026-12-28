@@ -13,7 +13,7 @@ import { snackbar } from '@/lib/toast'
 
 const GROUPS: Array<{ kinds: SearchKind[]; label: string; more?: { href: string; noun: string } }> = [
   { kinds: ['page'], label: 'Pages' },
-  { kinds: ['paper'], label: 'Papers', more: { href: '/publications', noun: 'papers' } },
+  { kinds: ['paper'], label: 'Papers', more: { href: '/research', noun: 'papers' } },
   { kinds: ['role', 'cert'], label: 'Work' },
   { kinds: ['project'], label: 'Projects', more: { href: '/projects', noun: 'projects' } },
   { kinds: ['post'], label: 'Blogs', more: { href: '/blogs', noun: 'posts' } },
@@ -28,9 +28,9 @@ function spriteFor(item: SearchItem): SpriteName {
   if (item.id === 'act-cv') return 'cv'
   if (item.kind === 'page') {
     if (item.href === '/') return 'home'
-    if (item.href === '/publications') return 'papers'
+    if (item.href === '/research') return 'papers'
     if (item.href === '/projects') return 'code'
-    if (item.href === '/experience') return 'work'
+    if (item.href === '/work') return 'work'
     if (item.href === '/blogs') return 'notes'
     return 'arrow'
   }

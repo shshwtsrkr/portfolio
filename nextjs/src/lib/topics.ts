@@ -37,7 +37,7 @@ export function toWorkPoints(publications: Publication[], projects: Project[]): 
     ...publications.map<WorkPoint>(p => ({
       key: `pub-${p.id}`, kind: 'paper', title: p.title,
       meta: [venueAbbr(p.venue), p.publication_year].filter(Boolean).join(' '),
-      topic: pubTopic(p), sort: `${p.publication_year ?? 0}-${String(p.publication_month || 6).padStart(2, '0')}`, href: `/publications#pub-${p.id}`,
+      topic: pubTopic(p), sort: `${p.publication_year ?? 0}-${String(p.publication_month || 6).padStart(2, '0')}`, href: `/research#pub-${p.id}`,
     })),
     ...projects.map<WorkPoint>(p => ({
       key: `proj-${p.id}`, kind: 'project', title: p.title,

@@ -29,9 +29,9 @@ function watchTheme(onChange: () => void) {
 
 const SPRITE_FOR_ROUTE: Record<string, SpriteName> = {
   '/': 'home',
-  '/publications': 'papers',
+  '/research': 'papers',
   '/projects': 'code',
-  '/experience': 'work',
+  '/work': 'work',
   '/blogs': 'notes',
 }
 

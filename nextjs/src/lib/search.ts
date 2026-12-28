@@ -28,9 +28,9 @@ export function buildSearchIndex({ profile, publications, projects, experiences,
   const items: SearchItem[] = []
   const pageWords: Record<string, string> = {
     '/': 'home about bio contact cv resume',
-    '/publications': 'papers publications research bibliography citations',
+    '/research': 'papers publications research bibliography citations',
     '/projects': 'projects code builds',
-    '/experience': 'experience work jobs career roles certifications',
+    '/work': 'experience work jobs career roles certifications',
     '/blogs': 'writing blog posts articles',
   }
   for (const l of NAV_LINKS) {
@@ -42,7 +42,7 @@ export function buildSearchIndex({ profile, publications, projects, experiences,
     const topic = TOPIC_LABEL[pubTopic(p)]
     const status = isFinalStatus(p.status) ? '' : p.status
     items.push({
-      id: `pub-${p.id}`, kind: 'paper', title: p.title, href: `/publications/${pubSlug(p)}`,
+      id: `pub-${p.id}`, kind: 'paper', title: p.title, href: `/research/${pubSlug(p)}`,
       sub: [venueAbbr(p.venue), p.publication_year, status, topic].filter(Boolean).join(' · '),
       q: hay(p.title, p.authors, p.venue, venueAbbr(p.venue), venueName(p.venue), p.publication_year, p.status, topic, p.abstract_text, p.doi, 'paper'),
     })
@@ -63,14 +63,14 @@ export function buildSearchIndex({ profile, publications, projects, experiences,
   for (const e of experiences) {
     const end = e.is_current || !e.end_date ? 'now' : shortDate(e.end_date)
     items.push({
-      id: `exp-${e.id}`, kind: 'role', title: `${e.role}`, href: `/experience#exp-${e.id}`,
+      id: `exp-${e.id}`, kind: 'role', title: `${e.role}`, href: `/work#exp-${e.id}`,
       sub: `${e.company} · ${shortDate(e.start_date)} – ${end}`,
       q: hay(e.role, e.company, e.description, shortDate(e.start_date), 'experience work job'),
     })
   }
   for (const c of certifications) {
     items.push({
-      id: `cert-${c.id}`, kind: 'cert', title: c.name, href: c.credential_url || '/experience#certifications',
+      id: `cert-${c.id}`, kind: 'cert', title: c.name, href: c.credential_url || '/work#certifications',
       sub: `${c.issuer} · ${shortDate(c.issued_date)}`, q: hay(c.name, c.issuer, 'certification certificate certified'),
     })
   }

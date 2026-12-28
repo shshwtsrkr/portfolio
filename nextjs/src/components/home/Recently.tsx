@@ -22,7 +22,7 @@ export default function Recently({ news }: { news: NewsItem[] }) {
           )
           return (
             <li key={n.key} data-work={n.work} className={first ? 'news-first' : undefined}>
-              {n.work ? <a className="news-row" href={`/publications#${n.work}`} data-morph>{inner}</a> : <div className="news-row">{inner}</div>}
+              {n.work ? <a className="news-row" href={`/research#${n.work}`} data-morph>{inner}</a> : <div className="news-row">{inner}</div>}
             </li>
           )
         })}

@@ -7,11 +7,11 @@ import type { PublicPageData } from '@/lib/public-page-data'
 describe('navDirection', () => {
   it('slides forward when moving right along the nav, back when moving left', () => {
     expect(navDirection('/', '/projects')).toEqual(['nav-forward'])
-    expect(navDirection('/projects', '/publications')).toEqual(['nav-back'])
+    expect(navDirection('/projects', '/research')).toEqual(['nav-back'])
   })
   it('ignores hashes and queries, and gives no type for same page or unknown paths', () => {
-    expect(navDirection('/', '/publications#pub-3')).toEqual(['nav-forward'])
-    expect(navDirection('/publications', '/publications?q=x')).toEqual([])
+    expect(navDirection('/', '/research#pub-3')).toEqual(['nav-forward'])
+    expect(navDirection('/research', '/research?q=x')).toEqual([])
     expect(navDirection('/nope', '/')).toEqual([])
   })
 })
@@ -34,7 +34,7 @@ describe('buildSearchIndex', () => {
   const index = buildSearchIndex(data)
   it('indexes papers with venue and topic, and a typed-only cite action', () => {
     const paper = index.find(i => i.id === 'pub-3')!
-    expect(paper.href).toBe('/publications/datr-domain-agnostic-text-recognizer')
+    expect(paper.href).toBe('/research/datr-domain-agnostic-text-recognizer')
     expect(paper.q).toContain('icpr')
     expect(paper.q).toContain('scene & text')
     const cite = index.find(i => i.id === 'cite-3')!

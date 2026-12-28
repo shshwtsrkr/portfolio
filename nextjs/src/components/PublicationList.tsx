@@ -20,7 +20,7 @@ function Ref({ pub, showYear, me, eager }: { pub: Publication; showYear: boolean
   const fullVenue = pub.venue ? venueName(pub.venue) : ''
   const tone = venueTone(pub.venue)
   const statusBadge = pub.status && !isFinalStatus(pub.status) ? pub.status : null
-  const paperHref = `/publications/${pubSlug(pub)}`
+  const paperHref = `/research/${pubSlug(pub)}`
 
   const linkNodes = (
     <>
