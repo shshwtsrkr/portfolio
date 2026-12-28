@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { MdAutoAwesome, MdDeleteOutline, MdUpload } from 'react-icons/md'
+import PixelIcon from '@/components/site/PixelIcon'
 import { Button, TextField } from './m3'
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
   devMode?: boolean
   /** Optional GitHub repo URL used to ground the AI thumbnail generator. */
   contextUrl?: string
-  /** Round preview, for portraits. */
+  /** Portrait mat preview (no dark-mode multiply dimming). */
   round?: boolean
 }
 
@@ -70,22 +70,26 @@ export default function ImageUpload({ label, value, onChange, devMode, contextUr
     <div>
       <span className="a-label">{label}</span>
       <div className="a-image">
-        <div className={`a-image-preview${round ? ' square' : ''}`}>
+        <div className={`a-image-preview${round ? ' portrait' : ''}${value ? ' has-img' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {value ? <img src={value} alt="" /> : <span>No image</span>}
         </div>
         <div>
           <input ref={inputRef} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = '' }} />
           <div className="a-image-actions">
-            <Button variant="tonal" small icon={<MdUpload size={18} />} onClick={() => inputRef.current?.click()} disabled={uploading}>
+            <Button variant="tonal" small icon={<PixelIcon name="upload" size={12} />} onClick={() => inputRef.current?.click()} disabled={uploading}>
               {uploading ? 'Uploading…' : 'Upload'}
             </Button>
             {!round && (
-              <Button variant="outlined" small icon={<MdAutoAwesome size={18} />} onClick={() => { setGenError(''); setGenRepo(r => r || contextUrl || ''); setShowGen(s => !s) }}>
+              <Button variant="outlined" small icon={<PixelIcon name="sparkle" size={12} />} onClick={() => { setGenError(''); setGenRepo(r => r || contextUrl || ''); setShowGen(s => !s) }}>
                 Generate with AI
               </Button>
             )}
-            {value && <Button variant="danger" small icon={<MdDeleteOutline size={18} />} onClick={() => onChange('')}>Remove</Button>}
+            {value && (
+              <Button variant="danger" small icon={<PixelIcon name="trash" size={12} />} onClick={() => onChange('')}>
+                Remove
+              </Button>
+            )}
           </div>
           <TextField label="Image URL" value={value} onChange={onChange} support="Or paste a link to an image" />
           {error && <p className="a-error-text" role="alert">{error}</p>}

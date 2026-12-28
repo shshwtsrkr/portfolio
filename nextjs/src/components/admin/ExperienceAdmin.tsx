@@ -1,8 +1,8 @@
 'use client'
 
-import { MdAdd, MdDeleteOutline, MdEdit, MdOutlineWork, MdVisibility, MdVisibilityOff } from 'react-icons/md'
 import type { Experience } from '@/types'
 import { shortDate } from '@/lib/format'
+import PixelIcon from '@/components/site/PixelIcon'
 import { Button, Empty, IconButton, PageHeader, Sheet, StatusChip, Switch, TextField, useCrud } from './m3'
 
 const EMPTY: Partial<Experience> = {
@@ -17,42 +17,50 @@ export default function ExperienceAdmin({ initialExperiences, devMode }: { initi
 
   return (
     <>
-      <PageHeader title="Experience" subtitle="Roles at the same company are shown together as one card, newest first.">
-        <Button icon={<MdAdd size={20} />} onClick={() => setEditing({ ...EMPTY })}>New role</Button>
+      <PageHeader title="Work" subtitle="Roles at the same organisation group automatically, ordered by display order.">
+        <Button icon={<PixelIcon name="plus" size={12} />} onClick={() => setEditing({ ...EMPTY })}>New role</Button>
       </PageHeader>
 
       {items.length ? (
         <ul className="a-list">
           {items.map(exp => (
             <li key={exp.id} className="a-list-item">
-              <span className="a-list-lead"><MdOutlineWork size={24} /></span>
+              <span className="a-list-lead"><PixelIcon name="work" size={16} /></span>
               <div className="a-list-body">
                 <div className="a-list-title">{exp.role}</div>
                 <div className="a-list-meta">
-                  <span>{exp.company} · {shortDate(exp.start_date)} – {exp.is_current || !exp.end_date ? 'now' : shortDate(exp.end_date)}</span>
+                  <span>{exp.company} · {exp.start_date ? `${shortDate(exp.start_date)} – ` : ''}{exp.is_current || !exp.end_date ? 'now' : shortDate(exp.end_date)}</span>
                   <StatusChip published={exp.is_published} />
                 </div>
               </div>
               <div className="a-list-actions">
-                <IconButton label={exp.is_published === false ? 'Show on site' : 'Hide from site'} onClick={() => togglePublished(exp)}>{exp.is_published === false ? <MdVisibility size={20} /> : <MdVisibilityOff size={20} />}</IconButton>
-                <IconButton label="Edit" onClick={() => setEditing({ ...exp })}><MdEdit size={20} /></IconButton>
-                <IconButton label="Delete" danger onClick={() => remove(exp, exp.role)}><MdDeleteOutline size={20} /></IconButton>
+                <IconButton label={exp.is_published === false ? 'Show on site' : 'Hide from site'} onClick={() => togglePublished(exp)}>
+                  <PixelIcon name={exp.is_published === false ? 'eye' : 'eyeOff'} size={13} />
+                </IconButton>
+                <IconButton label="Edit" onClick={() => setEditing({ ...exp })}>
+                  <PixelIcon name="edit" size={13} />
+                </IconButton>
+                <IconButton label="Delete" danger onClick={() => remove(exp, exp.role)}>
+                  <PixelIcon name="trash" size={13} />
+                </IconButton>
               </div>
             </li>
           ))}
         </ul>
-      ) : <Empty icon={<MdOutlineWork size={40} />}>No roles yet.</Empty>}
+      ) : (
+        <Empty icon={<PixelIcon name="work" size={24} />}>No roles yet.</Empty>
+      )}
 
       <Sheet open={!!editing} title={editing?.id ? 'Edit role' : 'New role'} onClose={() => setEditing(null)} onSave={() => save()} saving={saving}>
         {editing && <>
           <TextField label="Role / title" value={editing.role} onChange={v => set({ role: v })} required />
-          <TextField label="Company / organisation" value={editing.company} onChange={v => set({ company: v })} required support="Use the same spelling for every role at one company so they group together." />
+          <TextField label="Company / organisation" value={editing.company} onChange={v => set({ company: v })} required support="Use the same spelling for every role at one organisation so they group together." />
           <div className="a-row">
-            <TextField label="Start date" type="date" value={editing.start_date} onChange={v => set({ start_date: v })} />
+            <TextField label="Start date" type="date" value={editing.start_date} onChange={v => set({ start_date: v })} support="Leave blank for continuous roles without a separate start date" />
             <TextField label="End date" type="date" value={editing.end_date} onChange={v => set({ end_date: v || null })} support="Leave blank if current" />
           </div>
           <TextField label="Description" value={editing.description} onChange={v => set({ description: v })} multiline rows={6} mono
-            placeholder={'- Built X using Y\n- Improved Z by 40%'} support="Markdown bullet points" />
+            placeholder={'- Built **X** using Y\n- Improved Z by **40%**'} support="Markdown bullets; wrap key terms in **double asterisks** to underline them subtly." />
           <TextField label="Display order" type="number" value={editing.display_order ?? 0} onChange={v => set({ display_order: Number(v) })} support="Lower numbers show first" />
           <div>
             <Switch label="Current role" checked={!!editing.is_current} onChange={v => set({ is_current: v })} />

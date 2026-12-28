@@ -1,18 +1,23 @@
 import Image from 'next/image'
-import { MdNorthEast } from 'react-icons/md'
 import { Md, MdInline } from '@/components/Markdown'
 import Expander from '@/components/site/Expander'
+import PixelIcon from '@/components/site/PixelIcon'
 import { shortDate } from '@/lib/format'
 import { fold } from '@/lib/search'
 import type { Blog } from '@/types'
 
 function Post({ blog }: { blog: Blog }) {
-  const external = blog.external_url && <a className="act" href={blog.external_url} target="_blank" rel="noopener noreferrer">Read article<MdNorthEast className="trail" size={12} aria-hidden="true" /></a>
+  const external = blog.external_url && (
+    <a className="act" href={blog.external_url} target="_blank" rel="noopener noreferrer">
+      <PixelIcon name="link" size={11} />
+      Read article
+    </a>
+  )
   return (
     <li id={`post-${blog.id}`} data-item data-q={fold([blog.title, blog.description, blog.tag, blog.content?.slice(0, 4000)].filter(Boolean).join(' '))} className="ref">
       <span className="ref-n is-date">{shortDate(blog.date)}</span>
       <div className="ref-body">
-        <h3 className="ref-title">{blog.external_url ? <a href={blog.external_url} target="_blank" rel="noopener noreferrer"><MdInline>{blog.title}</MdInline></a> : <MdInline>{blog.title}</MdInline>}</h3>
+        <h2 className="ref-title">{blog.external_url ? <a href={blog.external_url} target="_blank" rel="noopener noreferrer"><MdInline>{blog.title}</MdInline></a> : <MdInline>{blog.title}</MdInline>}</h2>
         {(blog.read_duration || blog.tag) && <p className="ref-meta">{blog.read_duration ? <span>{blog.read_duration} min read</span> : null}{blog.tag && <span className="tag">{blog.tag}</span>}</p>}
         {blog.description && <div className="ref-desc prose"><Md>{blog.description}</Md></div>}
         {blog.content

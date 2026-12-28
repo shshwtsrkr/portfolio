@@ -43,6 +43,7 @@ export async function POST(request: NextRequest) {
 
   const { error } = await storageClient.storage.from(bucket).upload(filename, file, {
     contentType: file.type,
+    cacheControl: '31536000',
     upsert: false,
   })
 

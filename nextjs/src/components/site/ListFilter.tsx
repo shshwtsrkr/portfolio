@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { MdClose, MdSearch } from 'react-icons/md'
+import PixelIcon from '@/components/site/PixelIcon'
 import { fold } from '@/lib/search'
 import { flash } from '@/lib/flash'
 import { morph } from '@/lib/morph'
@@ -85,7 +85,7 @@ export default function ListFilter({ listId, topics = [], noun, total, minimum =
   return (
     <div className="filter" role="search">
       <label className="filter-search">
-        <MdSearch size={20} aria-hidden="true" />
+        <PixelIcon name="search" size={13} />
         <span className="sr-only">Filter {noun}</span>
         <input type="search" value={query} placeholder={`Filter ${total} ${noun}`} onChange={e => setQuery(e.target.value)} />
       </label>
@@ -101,7 +101,7 @@ export default function ListFilter({ listId, topics = [], noun, total, minimum =
       <p className="filter-status" role="status">
         {filtered && (shown === 0
           ? <>Nothing matches. <button type="button" className="link-btn" onClick={() => { setQuery(''); setTopic(null) }}>Show all {total}</button></>
-          : <>{shown} of {total} {noun} <button type="button" className="link-btn" onClick={() => { setQuery(''); setTopic(null) }}><MdClose size={14} aria-hidden="true" />clear</button></>)}
+          : <>{shown} of {total} {noun} <button type="button" className="link-btn" onClick={() => { setQuery(''); setTopic(null) }}><PixelIcon name="close" size={10} />clear</button></>)}
       </p>
     </div>
   )

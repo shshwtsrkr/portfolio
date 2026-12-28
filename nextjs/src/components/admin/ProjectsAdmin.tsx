@@ -1,7 +1,7 @@
 'use client'
 
-import { MdAdd, MdDeleteOutline, MdEdit, MdOutlineWorkspaces, MdVisibility, MdVisibilityOff } from 'react-icons/md'
 import type { Project } from '@/types'
+import PixelIcon from '@/components/site/PixelIcon'
 import ImageUpload from './ImageUpload'
 import { Button, Empty, IconButton, PageHeader, Select, Sheet, StatusChip, Switch, TextField, useCrud } from './m3'
 
@@ -19,16 +19,18 @@ export default function ProjectsAdmin({ initialProjects, devMode }: { initialPro
 
   return (
     <>
-      <PageHeader title="Projects" subtitle="Shown on the Projects page and as dots on the research map.">
-        <Button icon={<MdAdd size={20} />} onClick={() => setEditing({ ...EMPTY })}>New project</Button>
+      <PageHeader title="Projects" subtitle="Selected systems, open-source repositories, and live demos.">
+        <Button icon={<PixelIcon name="plus" size={12} />} onClick={() => setEditing({ ...EMPTY })}>New project</Button>
       </PageHeader>
 
       {items.length ? (
         <ul className="a-list">
           {items.map(project => (
             <li key={project.id} className="a-list-item">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <span className="a-list-lead">{project.preview_image_url ? <img src={project.preview_image_url} alt="" /> : <MdOutlineWorkspaces size={24} />}</span>
+              <span className={`a-list-lead${project.preview_image_url ? ' has-thumb' : ''}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {project.preview_image_url ? <img src={project.preview_image_url} alt="" /> : <PixelIcon name="code" size={16} />}
+              </span>
               <div className="a-list-body">
                 <div className="a-list-title">{project.title}</div>
                 <div className="a-list-meta">
@@ -37,14 +39,22 @@ export default function ProjectsAdmin({ initialProjects, devMode }: { initialPro
                 </div>
               </div>
               <div className="a-list-actions">
-                <IconButton label={project.is_published ? 'Hide from site' : 'Show on site'} onClick={() => togglePublished(project)}>{project.is_published ? <MdVisibilityOff size={20} /> : <MdVisibility size={20} />}</IconButton>
-                <IconButton label="Edit" onClick={() => setEditing({ ...project })}><MdEdit size={20} /></IconButton>
-                <IconButton label="Delete" danger onClick={() => remove(project, project.title)}><MdDeleteOutline size={20} /></IconButton>
+                <IconButton label={project.is_published ? 'Hide from site' : 'Show on site'} onClick={() => togglePublished(project)}>
+                  <PixelIcon name={project.is_published ? 'eyeOff' : 'eye'} size={13} />
+                </IconButton>
+                <IconButton label="Edit" onClick={() => setEditing({ ...project })}>
+                  <PixelIcon name="edit" size={13} />
+                </IconButton>
+                <IconButton label="Delete" danger onClick={() => remove(project, project.title)}>
+                  <PixelIcon name="trash" size={13} />
+                </IconButton>
               </div>
             </li>
           ))}
         </ul>
-      ) : <Empty icon={<MdOutlineWorkspaces size={40} />}>No projects yet.</Empty>}
+      ) : (
+        <Empty icon={<PixelIcon name="code" size={24} />}>No projects yet.</Empty>
+      )}
 
       <Sheet open={!!editing} title={editing?.id ? 'Edit project' : 'New project'} onClose={() => setEditing(null)} onSave={() => save()} saving={saving}>
         {editing && <>
@@ -57,11 +67,11 @@ export default function ProjectsAdmin({ initialProjects, devMode }: { initialPro
           </div>
           <ImageUpload label="Preview image" value={editing.preview_image_url || ''} onChange={v => set({ preview_image_url: v })} devMode={devMode} contextUrl={editing.github_url || ''} />
 
-          <p className="a-sheet-section">Links</p>
+          <p className="a-drawer-section">Links</p>
           <TextField label="GitHub URL" type="url" value={editing.github_url} onChange={v => set({ github_url: v })} />
           <TextField label="Live URL" type="url" value={editing.live_url} onChange={v => set({ live_url: v })} />
 
-          <p className="a-sheet-section">Display</p>
+          <p className="a-drawer-section">Display</p>
           <TextField label="Display order" type="number" value={editing.display_order ?? 0} onChange={v => set({ display_order: Number(v) })} support="Lower numbers show first" />
           <div className="a-switches">
             <Switch label="Show on site" checked={!!editing.is_published} onChange={v => set({ is_published: v })} />

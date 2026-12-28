@@ -38,6 +38,9 @@ export interface SectionLabels {
 export interface OnelinerConfig {
   text: string
   highlights: Array<{ word: string; color: string }>
+  about_highlights?: Array<{ word: string; color: string }>
+  photo_caption?: string
+  featured_publication_ids?: number[]
 }
 
 export interface SocialLink {
@@ -112,6 +115,8 @@ export interface Publication {
   citation_count?: number
   display_order?: number
   is_published?: boolean
+  /** Optional DB column (supabase/add_publication_featured.sql) to pin a paper to Home 01 Highlights. */
+  is_featured?: boolean
   show_pdf_button?: boolean
   show_code_button?: boolean
   show_doi_button?: boolean

@@ -3,9 +3,9 @@
 export const NAV_LINKS: Array<{ href: string; label: string; short: string; n: number }> = [
   { href: '/', label: 'About', short: 'About', n: 0 },
   { href: '/publications', label: 'Research', short: 'Research', n: 1 },
-  { href: '/projects', label: 'Projects', short: 'Projects', n: 2 },
-  { href: '/experience', label: 'Experience', short: 'Work', n: 3 },
-  { href: '/blogs', label: 'Writing', short: 'Writing', n: 4 },
+  { href: '/experience', label: 'Work', short: 'Work', n: 2 },
+  { href: '/projects', label: 'Projects', short: 'Projects', n: 3 },
+  { href: '/blogs', label: 'Blogs', short: 'Blogs', n: 4 },
 ]
 
 /* Pages sit in a row (the nav order), so moving right slides content in from the right and moving left

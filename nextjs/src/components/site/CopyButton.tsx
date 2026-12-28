@@ -17,7 +17,7 @@ export default function CopyButton({ text, toast, doneLabel = 'Copied', classNam
     } catch { snackbar('Couldn’t copy: the clipboard is blocked here.') }
   }
   return (
-    <button type="button" className={className} onClick={copy} data-done={done || undefined} title={title}>
+    <button type="button" className={className} onClick={copy} data-done={done || undefined} aria-label={title}>
       <span className="copy-idle">{children}</span>
       <span className="copy-done" aria-hidden={!done}>{doneLabel}</span>
     </button>

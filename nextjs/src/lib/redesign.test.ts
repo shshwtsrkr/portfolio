@@ -34,7 +34,7 @@ describe('buildSearchIndex', () => {
   const index = buildSearchIndex(data)
   it('indexes papers with venue and topic, and a typed-only cite action', () => {
     const paper = index.find(i => i.id === 'pub-3')!
-    expect(paper.href).toBe('/publications#pub-3')
+    expect(paper.href).toBe('/publications/datr-domain-agnostic-text-recognizer')
     expect(paper.q).toContain('icpr')
     expect(paper.q).toContain('scene & text')
     const cite = index.find(i => i.id === 'cite-3')!

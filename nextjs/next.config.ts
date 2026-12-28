@@ -7,8 +7,10 @@ const canonicalHost = process.env.CANONICAL_HOST
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // Page-to-page motion uses React's <ViewTransition> (see components/site/Page.tsx).
-  experimental: { viewTransition: true },
+  experimental: {
+    viewTransition: true,
+    optimizePackageImports: ['react-icons'],
+  },
   async redirects() {
     if (!canonicalHost) return []
     return [{
@@ -19,6 +21,15 @@ const nextConfig: NextConfig = {
     }]
   },
   images: {
+    // Serve AVIF first (40–60% smaller than WebP on technical diagrams & portraits), falling back to WebP.
+    formats: ['image/avif', 'image/webp'],
+    // Cache optimized figures & portraits for 31 days at the CDN edge (uploaded filenames are immutable).
+    minimumCacheTTL: 2678400,
+    // Tight breakpoint ladder tailored to our 984px archival sheet so Retina displays don't trigger 2K–4K renders.
+    deviceSizes: [640, 828, 1080, 1200, 1440],
+    imageSizes: [180, 256, 384, 512],
+    // 90 for the portrait (a face shows compression first); everything else uses the default 75.
+    qualities: [75, 90],
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co' },
       { protocol: 'https', hostname: '**.supabase.in' },

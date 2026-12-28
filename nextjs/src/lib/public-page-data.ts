@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { createServerClient } from '@supabase/ssr'
 import {
   isSupabaseConfigured,
@@ -29,9 +30,21 @@ const MOCK_DATA: PublicPageData = {
   certifications: MOCK_CERTIFICATIONS,
 }
 
-// Public content is read with the anon key and no cookies, so pages stay static (ISR) instead of
-// rendering on every request. cache() dedupes the query between the layout and the page.
-export const getPublicPageData = cache(async (): Promise<PublicPageData> => {
+// L1 in-memory SWR cache + L2 Next.js Data Cache (shared across Vercel serverless invocations & routes).
+// Admin edits call refreshSite(), which invalidates both L1 and L2 immediately.
+const FRESH_MS = 300_000
+const g = globalThis as typeof globalThis & {
+  __portfolioCache?: { data: PublicPageData; fetchedAt: number } | null
+  __portfolioInflight?: Promise<PublicPageData> | null
+  __crossrefMonths?: Map<string, number | null>
+}
+
+export function invalidatePublicPageData() {
+  g.__portfolioCache = null
+  g.__portfolioInflight = null
+}
+
+async function fetchPublicPageData(): Promise<PublicPageData> {
   if (!isSupabaseConfigured()) return MOCK_DATA
 
   try {
@@ -51,7 +64,6 @@ export const getPublicPageData = cache(async (): Promise<PublicPageData> => {
       supabase.from('publications').select('*').eq('is_published', true).order('display_order'),
       supabase.from('projects').select('*').eq('is_published', true).order('display_order'),
       supabase.from('blogs').select('*').eq('is_published', true).order('display_order'),
-      // Missing table (migration not run yet) just returns an error and no rows, so the card stays hidden.
       supabase.from('certifications').select('*').eq('is_published', true).order('issued_date', { ascending: false }),
     ])
 
@@ -66,34 +78,76 @@ export const getPublicPageData = cache(async (): Promise<PublicPageData> => {
   } catch {
     return MOCK_DATA
   }
+}
+
+const fetchCachedPublicData = unstable_cache(
+  fetchPublicPageData,
+  ['public-page-data'],
+  { tags: ['public-data'], revalidate: 3600 },
+)
+
+function triggerRefresh(): Promise<PublicPageData> {
+  if (!g.__portfolioInflight) {
+    g.__portfolioInflight = fetchCachedPublicData()
+      .then(data => {
+        g.__portfolioCache = { data, fetchedAt: Date.now() }
+        g.__portfolioInflight = null
+        return data
+      })
+      .catch(() => {
+        g.__portfolioInflight = null
+        return g.__portfolioCache?.data ?? MOCK_DATA
+      })
+  }
+  return g.__portfolioInflight
+}
+
+export const getPublicPageData = cache(async (): Promise<PublicPageData> => {
+  const hit = g.__portfolioCache
+  if (hit) {
+    if (Date.now() - hit.fetchedAt > FRESH_MS) void triggerRefresh()
+    return hit.data
+  }
+  return triggerRefresh()
 })
 
 /* A paper's month (for the home page's Recently list) comes from the admin's month field when set; otherwise
-   it's looked up from Crossref by DOI: the date the paper first went online, falling back to when the DOI
-   was registered (Elsevier lists only the print issue). Cached for a week; any failure just leaves it blank.
-   Ignored unless Crossref's year matches the stored year, so a late print date can't move a paper. */
+   it's looked up once from Crossref by DOI and memoized in-process (publication dates don't change). */
 async function withPublishedMonths(pubs: Publication[]): Promise<Publication[]> {
+  if (!g.__crossrefMonths) g.__crossrefMonths = new Map()
+  const memo = g.__crossrefMonths
+
   return Promise.all(pubs.map(async p => {
     if (p.publication_month || !p.doi || !p.publication_year) return p
+    const key = `${p.doi}:${p.publication_year}`
+    if (memo.has(key)) {
+      const cached = memo.get(key)
+      return cached ? { ...p, publication_month: cached } : p
+    }
     try {
       const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(p.doi)}`, {
         next: { revalidate: 60 * 60 * 24 * 7 },
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(1500),
       })
-      if (!res.ok) return p
+      if (!res.ok) {
+        memo.set(key, null)
+        return p
+      }
       const { message: m } = await res.json()
       const [year, month] = (m['published-online'] ?? m.created)?.['date-parts']?.[0] ?? []
-      return year === p.publication_year && month ? { ...p, publication_month: month } : p
+      const resolved = year === p.publication_year && month ? month : null
+      memo.set(key, resolved)
+      return resolved ? { ...p, publication_month: resolved } : p
     } catch {
+      memo.set(key, null)
       return p
     }
   }))
 }
 
-/* Local preview only: with PREVIEW_SAMPLES=1 in .env.local AND the dev server running, fill in a sample
-   certification and a placeholder photo where the real data has none, to see those parts of the page.
-   Never active in a production build, so it can't reach the live site. Remove the line to turn it off. */
 function withPreviewSamples(data: PublicPageData): PublicPageData {
+  const photo = process.env.PREVIEW_PHOTO
+  if (photo && data.profile) data = { ...data, profile: { ...data.profile, profile_image_url: photo } }
   if (process.env.NODE_ENV !== 'development' || process.env.PREVIEW_SAMPLES !== '1') return data
   return {
     ...data,

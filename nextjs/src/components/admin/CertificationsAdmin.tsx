@@ -1,9 +1,9 @@
 'use client'
 
-import { MdAdd, MdDeleteOutline, MdEdit, MdOutlineVerified, MdVisibility, MdVisibilityOff } from 'react-icons/md'
 import type { Certification } from '@/types'
 import { shortDate } from '@/lib/format'
 import { snackbar } from '@/components/Material'
+import PixelIcon from '@/components/site/PixelIcon'
 import { Button, Empty, IconButton, PageHeader, Sheet, StatusChip, Switch, TextField, useCrud } from './m3'
 
 const EMPTY: Partial<Certification> = {
@@ -17,13 +17,13 @@ export default function CertificationsAdmin({ initialCertifications, devMode, mi
 
   const submit = () => {
     if (!editing?.name || !editing.issuer || !editing.issued_date) return snackbar('Name, issuer and issue date are required.')
-    save(row => ({ ...row, credential_url: row.credential_url || null, expires_date: row.expires_date || null }))
+    void save(row => ({ ...row, credential_url: row.credential_url || null, expires_date: row.expires_date || null }))
   }
 
   return (
     <>
-      <PageHeader title="Certifications" subtitle="Shown on the home page and in the Recently list.">
-        <Button icon={<MdAdd size={20} />} onClick={() => setEditing({ ...EMPTY })}>New certification</Button>
+      <PageHeader title="Certifications" subtitle="Shown on Work and in Home 02 Recent.">
+        <Button icon={<PixelIcon name="plus" size={12} />} onClick={() => setEditing({ ...EMPTY })}>New certification</Button>
       </PageHeader>
 
       {missingTable && (
@@ -34,7 +34,7 @@ export default function CertificationsAdmin({ initialCertifications, devMode, mi
         <ul className="a-list">
           {items.map(c => (
             <li key={c.id} className="a-list-item">
-              <span className="a-list-lead"><MdOutlineVerified size={24} /></span>
+              <span className="a-list-lead"><PixelIcon name="cert" size={16} /></span>
               <div className="a-list-body">
                 <div className="a-list-title">{c.name}</div>
                 <div className="a-list-meta">
@@ -43,14 +43,22 @@ export default function CertificationsAdmin({ initialCertifications, devMode, mi
                 </div>
               </div>
               <div className="a-list-actions">
-                <IconButton label={c.is_published === false ? 'Show on site' : 'Hide from site'} onClick={() => togglePublished(c)}>{c.is_published === false ? <MdVisibility size={20} /> : <MdVisibilityOff size={20} />}</IconButton>
-                <IconButton label="Edit" onClick={() => setEditing({ ...c })}><MdEdit size={20} /></IconButton>
-                <IconButton label="Delete" danger onClick={() => remove(c, c.name)}><MdDeleteOutline size={20} /></IconButton>
+                <IconButton label={c.is_published === false ? 'Show on site' : 'Hide from site'} onClick={() => togglePublished(c)}>
+                  <PixelIcon name={c.is_published === false ? 'eye' : 'eyeOff'} size={13} />
+                </IconButton>
+                <IconButton label="Edit" onClick={() => setEditing({ ...c })}>
+                  <PixelIcon name="edit" size={13} />
+                </IconButton>
+                <IconButton label="Delete" danger onClick={() => remove(c, c.name)}>
+                  <PixelIcon name="trash" size={13} />
+                </IconButton>
               </div>
             </li>
           ))}
         </ul>
-      ) : <Empty icon={<MdOutlineVerified size={40} />}>No certifications yet.</Empty>}
+      ) : (
+        <Empty icon={<PixelIcon name="cert" size={24} />}>No certifications yet.</Empty>
+      )}
 
       <Sheet open={!!editing} title={editing?.id ? 'Edit certification' : 'New certification'} onClose={() => setEditing(null)} onSave={submit} saving={saving}>
         {editing && <>
@@ -60,7 +68,7 @@ export default function CertificationsAdmin({ initialCertifications, devMode, mi
             <TextField label="Issued on" type="date" value={editing.issued_date} onChange={v => set({ issued_date: v })} required />
             <TextField label="Expires on" type="date" value={editing.expires_date} onChange={v => set({ expires_date: v || null })} support="Optional; not shown on the site" />
           </div>
-          <TextField label="Credential link" type="url" value={editing.credential_url} onChange={v => set({ credential_url: v })} support="Optional, e.g. your Credly or Google verification URL" />
+          <TextField label="Credential link" type="url" value={editing.credential_url} onChange={v => set({ credential_url: v })} support="Optional, e.g. your Credly verification URL (opens in a new tab)" />
           <Switch label="Show on site" checked={editing.is_published !== false} onChange={v => set({ is_published: v })} />
         </>}
       </Sheet>

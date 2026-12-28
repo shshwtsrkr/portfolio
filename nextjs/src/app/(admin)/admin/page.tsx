@@ -1,65 +1,110 @@
 import Link from 'next/link'
-import { MdOpenInNew, MdOutlineArticle, MdOutlinePerson, MdOutlineScience, MdOutlineVerified, MdOutlineWork, MdOutlineWorkspaces } from 'react-icons/md'
+import PixelIcon, { type SpriteName } from '@/components/site/PixelIcon'
 import { createClient } from '@/lib/supabase-server'
-import { isSupabaseConfigured } from '@/lib/dev-data'
+import { isSupabaseConfigured, MOCK_PROFILE } from '@/lib/dev-data'
+import { parseFeaturedPublicationIds } from '@/lib/highlights'
 import { RefreshSiteButton } from '@/components/admin/m3'
 
-const SECTIONS = [
-  { table: 'publications', label: 'Publications', href: '/admin/publications', icon: MdOutlineScience },
-  { table: 'projects', label: 'Projects', href: '/admin/projects', icon: MdOutlineWorkspaces },
-  { table: 'experience', label: 'Experience', href: '/admin/experience', icon: MdOutlineWork },
-  { table: 'certifications', label: 'Certifications', href: '/admin/certifications', icon: MdOutlineVerified },
-  { table: 'blogs', label: 'Writing', href: '/admin/blogs', icon: MdOutlineArticle },
-] as const
+const SECTIONS: Array<{
+  table: string
+  label: string
+  href: string
+  sprite: SpriteName
+  key: string
+}> = [
+  { table: 'publications', label: 'Research', href: '/admin/publications', sprite: 'papers', key: '2' },
+  { table: 'experience', label: 'Work', href: '/admin/experience', sprite: 'work', key: '3' },
+  { table: 'projects', label: 'Projects', href: '/admin/projects', sprite: 'code', key: '4' },
+  { table: 'certifications', label: 'Certifications', href: '/admin/certifications', sprite: 'cert', key: '5' },
+  { table: 'blogs', label: 'Blogs', href: '/admin/blogs', sprite: 'notes', key: '6' },
+]
 
 export default async function AdminDashboard() {
-  // Total and live (published) counts per section; a missing table just reads as zero.
-  const counts = await Promise.all(SECTIONS.map(async s => {
-    if (!isSupabaseConfigured()) return { total: 0, live: 0 }
-    const supabase = await createClient()
-    const [all, live] = await Promise.all([
-      supabase.from(s.table).select('*', { count: 'exact', head: true }),
-      supabase.from(s.table).select('*', { count: 'exact', head: true }).eq('is_published', true),
-    ])
-    return { total: all.count ?? 0, live: live.count ?? 0 }
-  }))
+  const configured = isSupabaseConfigured()
+
+  const [counts, featuredCount] = await Promise.all([
+    Promise.all(SECTIONS.map(async s => {
+      if (!configured) return { total: 0, live: 0 }
+      const supabase = await createClient()
+      const [all, live] = await Promise.all([
+        supabase.from(s.table).select('*', { count: 'exact', head: true }),
+        supabase.from(s.table).select('*', { count: 'exact', head: true }).eq('is_published', true),
+      ])
+      return { total: all.count ?? 0, live: live.count ?? 0 }
+    })),
+    (async () => {
+      if (!configured) return parseFeaturedPublicationIds(MOCK_PROFILE.oneliner_config).length
+      const supabase = await createClient()
+      const { data: profile } = await supabase.from('profile').select('oneliner_config').limit(1).single()
+      return parseFeaturedPublicationIds(profile?.oneliner_config).length
+    })(),
+  ])
 
   return (
     <>
       <header className="a-head">
         <div>
-          <h1>Welcome back</h1>
-          <p>Every save goes live straight away. If something still looks stale, refresh the live site.</p>
+          <h1>Overview</h1>
+          <p>Every save rebuilds the public site automatically.</p>
         </div>
         <div className="a-head-actions"><RefreshSiteButton /></div>
       </header>
 
+      <div className="a-section-head">
+        <h2 className="a-section-eyebrow">
+          <span className="a-section-num" aria-hidden="true">01</span>
+          <span>Sections</span>
+        </h2>
+      </div>
+
       <div className="a-stats">
         {SECTIONS.map((s, i) => {
-          const Icon = s.icon
           const { total, live } = counts[i]
+          const sub = s.table === 'publications' && featuredCount > 0
+            ? `${live} live · ${featuredCount} highlighted`
+            : total === live
+              ? 'All live'
+              : `${live} live · ${total - live} hidden`
+
           return (
-            <Link key={s.table} href={s.href} className="a-stat">
-              <span className="a-stat-icon"><Icon size={22} aria-hidden="true" /></span>
-              <span>
+            <Link key={s.table} href={s.href} scroll={false} className="a-stat">
+              <div className="a-stat-top">
+                <span className="a-stat-ico"><PixelIcon name={s.sprite} size={13} /></span>
+                <kbd className="a-stat-key">{s.key}</kbd>
+              </div>
+              <div>
                 <span className="a-stat-num">{total}</span>
-                <span className="a-stat-label" style={{ display: 'block' }}>{s.label}</span>
-                <span className="a-stat-sub">{total === live ? 'All live' : `${live} live · ${total - live} hidden`}</span>
-              </span>
+                <span className="a-stat-label">{s.label}</span>
+                <span className="a-stat-sub">{sub}</span>
+              </div>
             </Link>
           )
         })}
       </div>
 
-      <h2 className="a-section-title">Shortcuts</h2>
+      <div className="a-section-head">
+        <h2 className="a-section-eyebrow">
+          <span className="a-section-num" aria-hidden="true">02</span>
+          <span>Shortcuts</span>
+        </h2>
+      </div>
+
       <div className="a-actions-grid">
-        <Link href="/admin/profile" className="a-action">
-          <MdOutlinePerson size={24} aria-hidden="true" />
-          <span><strong>Edit profile</strong><span>Name, about, photo, social links, résumé</span></span>
+        <Link href="/admin/profile" scroll={false} className="a-action">
+          <span className="a-action-ico"><PixelIcon name="user" size={13} /></span>
+          <span className="a-action-body">
+            <strong>Edit profile</strong>
+            <span className="a-action-desc">Name, subheading, bio, photo, links, CV</span>
+          </span>
+          <PixelIcon name="arrow" size={11} className="a-action-arrow" />
         </Link>
         <a href="/" target="_blank" rel="noopener noreferrer" className="a-action">
-          <MdOpenInNew size={24} aria-hidden="true" />
-          <span><strong>View site</strong><span>Open the public portfolio in a new tab</span></span>
+          <span className="a-action-ico"><PixelIcon name="link" size={13} /></span>
+          <span className="a-action-body">
+            <strong>View live site</strong>
+            <span className="a-action-desc">Open the public portfolio in a new tab</span>
+          </span>
+          <PixelIcon name="arrow" size={11} className="a-action-arrow" />
         </a>
       </div>
     </>

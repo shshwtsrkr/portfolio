@@ -1,7 +1,3 @@
-import type { IconType } from 'react-icons'
-import { FaGithub, FaLinkedin, FaXTwitter, FaMedium, FaYoutube, FaInstagram, FaOrcid } from 'react-icons/fa6'
-import { SiGooglescholar, SiSemanticscholar } from 'react-icons/si'
-import { MdLink, MdOutlineEmail, MdOutlineLanguage } from 'react-icons/md'
 import type { Profile, SocialLink } from '@/types'
 
 export const DEFAULT_NAME = 'Shashwat Sarkar'
@@ -12,12 +8,12 @@ const DEFAULT_SOCIALS: SocialLink[] = [
   { platform: 'linkedin', url: 'https://linkedin.com' },
 ]
 
-// Human labels for the link row; research profiles first, then code, then social, then contact.
-const LABELS: Record<string, [label: string, rank: number, icon: IconType]> = {
-  googlescholar: ['Google Scholar', 0, SiGooglescholar], scholar: ['Google Scholar', 0, SiGooglescholar], orcid: ['ORCID', 1, FaOrcid], semanticscholar: ['Semantic Scholar', 1, SiSemanticscholar],
-  github: ['GitHub', 2, FaGithub], linkedin: ['LinkedIn', 3, FaLinkedin], x: ['X', 4, FaXTwitter], twitter: ['X', 4, FaXTwitter],
-  website: ['Website', 5, MdOutlineLanguage], globe: ['Website', 5, MdOutlineLanguage], medium: ['Medium', 6, FaMedium], youtube: ['YouTube', 6, FaYoutube], instagram: ['Instagram', 7, FaInstagram],
-  email: ['Email', 8, MdOutlineEmail], mail: ['Email', 8, MdOutlineEmail],
+// Human labels and sort rank for the link row; research profiles first, then code, social, contact.
+const LABELS: Record<string, [label: string, rank: number]> = {
+  googlescholar: ['Google Scholar', 0], scholar: ['Google Scholar', 0], orcid: ['ORCID', 1], semanticscholar: ['Semantic Scholar', 1],
+  github: ['GitHub', 2], linkedin: ['LinkedIn', 3], x: ['X', 4], twitter: ['X', 4],
+  website: ['Website', 5], globe: ['Website', 5], medium: ['Medium', 6], youtube: ['YouTube', 6], instagram: ['Instagram', 7],
+  email: ['Email', 8], mail: ['Email', 8],
 }
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
@@ -27,7 +23,7 @@ export function safeJson<T>(v: unknown, fallback: T): T {
   try { return JSON.parse(v as string) } catch { return fallback }
 }
 
-export interface Social { key: string; href: string; label: string; rank: number; icon: IconType; external: boolean; isMail: boolean }
+export interface Social { key: string; href: string; label: string; rank: number; external: boolean; isMail: boolean }
 
 export function socialsOf(profile: Partial<Profile> | null): Social[] {
   const links = safeJson<SocialLink[]>(profile?.socials, DEFAULT_SOCIALS)
@@ -37,8 +33,8 @@ export function socialsOf(profile: Partial<Profile> | null): Social[] {
       const k = key(s.platform || s.icon || '')
       const isMail = k === 'email' || k === 'mail'
       const href = isMail && !/^(https?:|mailto:)/.test(s.url) ? `mailto:${s.url}` : s.url
-      const [label, rank, icon] = LABELS[k] ?? [s.platform || 'Link', 9, MdLink]
-      return { key: k, href, label, rank, icon, external: href.startsWith('http'), isMail }
+      const [label, rank] = LABELS[k] ?? [s.platform || 'Link', 9]
+      return { key: k, href, label, rank, external: href.startsWith('http'), isMail }
     })
     .sort((a, b) => a.rank - b.rank)
 }

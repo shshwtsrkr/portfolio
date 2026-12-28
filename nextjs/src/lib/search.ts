@@ -1,4 +1,4 @@
-import { bibtex, isFinalStatus, resumeHref, shortDate, venueAbbr, venueName } from '@/lib/format'
+import { bibtex, isFinalStatus, pubSlug, resumeHref, shortDate, venueAbbr, venueName } from '@/lib/format'
 import { NAV_LINKS } from '@/lib/nav'
 import { emailOf, roleOf, socialsOf } from '@/lib/profile'
 import { pubTopic, projectTopic, TOPIC_LABEL } from '@/lib/topics'
@@ -35,13 +35,14 @@ export function buildSearchIndex({ profile, publications, projects, experiences,
   }
   for (const l of NAV_LINKS) {
     if (l.href === '/blogs' && !blogs.length) continue
-    items.push({ id: `page${l.href}`, kind: 'page', title: l.label, sub: `Section ${l.n} · press ${l.n}`, href: l.href, q: hay(l.label, pageWords[l.href]) })
+    const title = l.href === '/' ? 'Home' : l.label
+    items.push({ id: `page${l.href}`, kind: 'page', title, sub: `Section ${l.n} · press ${l.n}`, href: l.href, q: hay(title, l.label, pageWords[l.href]) })
   }
   for (const p of publications) {
     const topic = TOPIC_LABEL[pubTopic(p)]
     const status = isFinalStatus(p.status) ? '' : p.status
     items.push({
-      id: `pub-${p.id}`, kind: 'paper', title: p.title, href: `/publications#pub-${p.id}`,
+      id: `pub-${p.id}`, kind: 'paper', title: p.title, href: `/publications/${pubSlug(p)}`,
       sub: [venueAbbr(p.venue), p.publication_year, status, topic].filter(Boolean).join(' · '),
       q: hay(p.title, p.authors, p.venue, venueAbbr(p.venue), venueName(p.venue), p.publication_year, p.status, topic, p.abstract_text, p.doi, 'paper'),
     })

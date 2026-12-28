@@ -118,6 +118,66 @@ export function venueName(venue?: string | null): string {
   return known ? known[1] : stripYear(venue)
 }
 
+/** Deterministic URL slug for a publication detail page (/publications/<slug>). */
+export function pubSlug(pub: { id: number; title: string }): string {
+  const clean = pub.title
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`~#]/g, '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return clean || `paper-${pub.id}`
+}
+
+export type VenueTone = 'purple' | 'green' | 'blue' | 'slate'
+
+const VENUE_TONE: Record<string, VenueTone> = {
+  // Flagship conferences (NeurIPS / CVPR / ICPR family -> royal purple)
+  ICPR: 'purple',
+  ICDAR: 'purple',
+  'ICDAR WML': 'purple',
+  NEURIPS: 'purple',
+  CVPR: 'purple',
+  ICCV: 'purple',
+  ECCV: 'purple',
+  WACV: 'purple',
+  BMVC: 'purple',
+  MICCAI: 'purple',
+  AAAI: 'purple',
+  IJCAI: 'purple',
+  ACL: 'purple',
+  EMNLP: 'purple',
+  NAACL: 'purple',
+  KDD: 'purple',
+  ICIP: 'purple',
+  ICASSP: 'purple',
+  INTERSPEECH: 'purple',
+  // Springer Nature / ICLR / ICML family -> botanical green
+  SNCS: 'green',
+  ICLR: 'green',
+  ICML: 'green',
+  // Elsevier / IEEE Transactions journals -> deep sapphire blue
+  EAAI: 'blue',
+  TPAMI: 'blue',
+  TIP: 'blue',
+  TMI: 'blue',
+}
+
+/** Semantic pill color per venue family (mirrors NeurIPS=purple, ICLR/Springer=green, Elsevier/IEEE journals=blue). */
+export function venueTone(venue?: string | null): VenueTone {
+  if (!venue) return 'slate'
+  const abbr = venueAbbr(venue).toUpperCase()
+  if (VENUE_TONE[abbr]) return VENUE_TONE[abbr]
+  const low = venue.toLowerCase()
+  if (/arxiv|preprint/.test(low)) return 'slate'
+  if (/springer|nature/.test(low)) return 'green'
+  if (/elsevier|transactions|journal/.test(low)) return 'blue'
+  if (/conference|workshop|symposium/.test(low)) return 'purple'
+  return 'slate'
+}
+
 /** "2024-11-20" -> "Nov 2024"; unparsable input is returned unchanged. */
 export function shortDate(dateStr?: string | null): string {
   if (!dateStr) return ''

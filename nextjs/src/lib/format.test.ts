@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bibtex, isFinalStatus, markAuthor, matches, venueAbbr, venueName } from './format'
+import { bibtex, isFinalStatus, markAuthor, matches, pubSlug, venueAbbr, venueName, venueTone } from './format'
 
 describe('venueAbbr', () => {
   it('drops the year from short venue codes', () => {
@@ -78,5 +78,23 @@ describe('isFinalStatus', () => {
     expect(isFinalStatus('Accepted')).toBe(true)
     expect(isFinalStatus('published')).toBe(true)
     expect(isFinalStatus('Under Review')).toBe(false)
+  })
+})
+
+describe('venueTone', () => {
+  it('maps conference and journal families to distinct pill tones', () => {
+    expect(venueTone('EAAI 2026')).toBe('blue')
+    expect(venueTone('SN Computer Science')).toBe('green')
+    expect(venueTone('ICPR 2024')).toBe('purple')
+    expect(venueTone('NeurIPS 2025')).toBe('purple')
+    expect(venueTone('ICLR 2025')).toBe('green')
+    expect(venueTone('arXiv preprint')).toBe('slate')
+  })
+})
+
+describe('pubSlug', () => {
+  it('builds a clean lowercase URL slug from paper title', () => {
+    expect(pubSlug({ id: 3, title: 'DATR: Domain Agnostic Text Recognizer' })).toBe('datr-domain-agnostic-text-recognizer')
+    expect(pubSlug({ id: 9, title: '   ' })).toBe('paper-9')
   })
 })
