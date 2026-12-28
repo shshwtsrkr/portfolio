@@ -29,11 +29,11 @@ async function resumeProfile(): Promise<{ name?: string; resume_file_url?: strin
   }
 }
 
-// Streams the profile resume through our own origin as an inline PDF so the
-// browser opens it in its viewer (with its own download button) — even when
-// the source URL is an external link (Google Drive, Dropbox, etc.) that would
-// otherwise hand back an HTML preview page instead of the PDF.
-export async function GET() {
+// Streams the profile resume through our own origin as a downloadable PDF attachment
+// (pass ?inline=1 to preview in-browser instead) — even when the source URL is an external
+// link (Google Drive, Dropbox, etc.) that would otherwise hand back an HTML preview page.
+export async function GET(request: Request) {
+  const inline = new URL(request.url).searchParams.get('inline') === '1'
   const profile = await resumeProfile()
   const resumeUrl = profile?.resume_file_url
   if (!resumeUrl) {
@@ -54,13 +54,14 @@ export async function GET() {
   }
 
   const name = (profile?.name || 'Resume').replace(/\s+/g, '_')
+  const disposition = inline ? 'inline' : 'attachment'
 
   return new NextResponse(upstream.body, {
     status: 200,
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `inline; filename="${name}_Resume.pdf"`,
-      // Browser and CDN may keep it for an hour; the viewer tab opens from cache on the next click.
+      'Content-Disposition': `${disposition}; filename="${name}_CV.pdf"`,
+      // Browser and CDN may keep it for an hour; repeat downloads resolve straight from cache.
       'Cache-Control': `public, max-age=${RESUME_TTL}, s-maxage=${RESUME_TTL}, stale-while-revalidate=86400`,
     },
   })
