@@ -174,7 +174,7 @@
 /* Shared DitherChrome canvas bottom horizon */
 .a-root .dither-horizon {
   position: relative;
-  z-index: 1;
+  z-index: 0;
   height: 80px;
   margin: 24px 0 0;
   overflow: hidden;
@@ -1615,6 +1615,14 @@ html.theming::view-transition-new(root) { z-index: 9999; }
 @media (max-width: 780px) {
   .a-desk { padding: 16px 0 0; }
   .a-brand-name { display: none; }
+  .a-brand-link.is-subpage .a-brand-back {
+    width: 20px;
+    margin-right: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    opacity: 0.92;
+  }
   .a-image { grid-template-columns: 1fr; }
   .a-image-preview { max-width: 240px; }
 }

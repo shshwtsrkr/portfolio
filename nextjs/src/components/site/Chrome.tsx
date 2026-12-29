@@ -6,6 +6,7 @@ import ShortcutsModal, { ShortcutsTrigger } from '@/components/site/ShortcutsMod
 import DitherChrome from '@/components/site/DitherChrome'
 import DeskDrawings from '@/components/site/DeskDrawings'
 import PressFeedback from '@/components/site/PressFeedback'
+import SwipeNav from '@/components/site/SwipeNav'
 import { getPublicPageData } from '@/lib/public-page-data'
 import { shortDate } from '@/lib/format'
 import { DEFAULT_NAME } from '@/lib/profile'
@@ -45,6 +46,7 @@ export default async function Chrome({ children }: { children: React.ReactNode }
       <DitherChrome />
 
       <PressFeedback />
+      <SwipeNav showWriting={blogs.length > 0} />
       <Search />
       <ShortcutsModal showWriting={blogs.length > 0} />
       <Toaster />

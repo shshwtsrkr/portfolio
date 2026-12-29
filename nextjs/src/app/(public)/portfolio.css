@@ -1769,7 +1769,7 @@ button:has(> .copy-idle) {
 /* Full-width organic ordered Bayer-dither horizon grounding the bottom of the desk */
 .dither-horizon {
   position: relative;
-  z-index: 1;
+  z-index: 0;
   height: 92px;
   margin: 28px 0 0;
   overflow: hidden;
@@ -2026,6 +2026,14 @@ html.theming::view-transition-new(root) { z-index: 9999; }
   .pub-fig { width: 220px; }
   .ref { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
   .brand-name { display: none; }
+  .brand-link.is-subpage .brand-back {
+    width: 20px;
+    margin-right: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    opacity: 0.92;
+  }
   .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -2079,6 +2087,8 @@ html.theming::view-transition-new(root) { z-index: 9999; }
   .ledger-row { grid-template-columns: 72px minmax(0, 1fr); }
   .ledger-meta { display: none; }
   .news-row { grid-template-columns: 72px minmax(0, 1fr); }
+  .news-row > :nth-child(3) { display: none; }
+  .footer-shortcuts-btn,
   .palette-foot { display: none; }
 }
 
